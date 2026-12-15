@@ -1,0 +1,37 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-binding-errors: always
+    include-message: always
+
+spring:
+  application:
+    name: franchises-api
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+nequi:
+  aws:
+    # Defaults target Floci (local AWS emulator). Override with plain AWS_* variables
+    # to talk to a real account: leaving AWS_ENDPOINT_URL empty switches to AWS.
+    region: ${AWS_REGION:us-east-1}
+    endpoint: ${AWS_ENDPOINT_URL:http://localhost:4566}
+    access-key: ${AWS_ACCESS_KEY_ID:test}
+    secret-key: ${AWS_SECRET_ACCESS_KEY:test}
+    table: ${DYNAMODB_TABLE:nequi-franchises}
+    create-table-if-missing: ${CREATE_TABLE_IF_MISSING:true}
+
+logging:
+  level:
+    com.nequi.franchises: ${LOG_LEVEL:INFO}
+    software.amazon.awssdk: WARN
