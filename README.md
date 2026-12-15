@@ -10,6 +10,7 @@ sucursales y los productos con stock de cada sucursal, con persistencia en
 | Correo | jaime_bonilla@epam.com |
 | Celular | +57 350 209 3763 |
 | Repositorio | https://github.com/jabolinux/nequi |
+| CI | [![ci](https://github.com/jabolinux/nequi/actions/workflows/ci.yml/badge.svg)](https://github.com/jabolinux/nequi/actions/workflows/ci.yml) |
 
 ---
 
@@ -258,7 +259,32 @@ docs/                API.md y RESULTS.md (evidencia de la verificación)
 - `terraform validate` en los dos módulos: sin errores.
 - Evidencia completa en [docs/RESULTS.md](docs/RESULTS.md).
 
-## 12. Límites conocidos y siguientes pasos
+## 12. Workflow de desarrollo
+
+Repositorio público con `main` como rama estable y el trabajo entrando por
+*pull request*:
+
+```
+main ──●───────●────────●───────●──────●  (merge de PR)
+        \     / \      / \     /
+         hito1   hito2   hito3   rama de feature
+```
+
+1. Rama por hito o feature (`api-reactiva`, `docker`, `iac-terraform`, `docs`).
+2. Commits pequeños con prefijo de área (`Feat:`, `Fix:`, `Docs:`, `Test:`) y
+   cuerpo explicando el *por qué* y las mediciones.
+3. PR contra `main` con el resultado de `./mvnw test` y del smoke test pegado.
+4. Merge y `git tag -a <hito>` **annotated** sobre el commit que quedó verificado
+   (`api_reactiva_dynamodb`, `docker_compose_verificado`,
+   `iac_terraform_validado`, `documentacion_completa`).
+5. `.github/workflows/ci.yml` ejecuta pruebas + empaquetado en cada push y PR:
+   levanta DynamoDB Local, corre `./mvnw verify` (la prueba de integración usa ese
+   motor vía `TEST_DYNAMODB_ENDPOINT`) y construye la imagen Docker.
+
+`git log --oneline --decorate` muestra el avance por hitos verificables; cada tag
+responde a un estado que pasó pruebas.
+
+## 13. Límites conocidos y siguientes pasos
 
 - La unicidad de nombres se comprueba leyendo el ámbito: dos escrituras simultáneas
   del mismo nombre podrían colar. La solución definitiva es un ítem de índice
