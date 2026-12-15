@@ -1,0 +1,21 @@
+# Standalone Floci stack, the emulator used by `mvn test` (DynamoDB on
+# localhost:4566). Start it before running the integration test:
+#
+#   docker compose -f infra/floci/compose.yaml up -d
+
+services:
+  floci:
+    image: floci/floci:latest
+    container_name: floci
+    ports:
+      - "4566:4566"
+    environment:
+      FLOCI_STORAGE_MODE: hybrid
+      FLOCI_DEFAULT_REGION: us-east-1
+      FLOCI_DEFAULT_ACCOUNT_ID: "000000000000"
+      FLOCI_HOSTNAME: localhost
+    volumes:
+      - floci-data:/data
+
+volumes:
+  floci-data:

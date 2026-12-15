@@ -1,0 +1,40 @@
+# Same stack as docker-compose.yml but with the public DynamoDB Local image,
+# for machines where the Floci image is not available:
+#
+#   docker compose -f docker-compose.ddb-local.yml up --build -d
+#
+# Note: on hosts with a restrictive container sandbox the JVM of
+# amazon/dynamodb-local may fail to start (sun.nio.ch.FileDispatcherImpl:
+# Permission denied). Floci is the emulator this project is developed against.
+
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:2.5.3
+    container_name: nequi-dynamodb
+    command: ["-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb"]
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  api:
+    build:
+      context: .
+    image: nequi/franchises-api:1.0.0
+    container_name: nequi-franchises-api
+    ports:
+      - "8080:8080"
+    environment:
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://dynamodb:8000
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      DYNAMODB_TABLE: nequi-franchises
+      CREATE_TABLE_IF_MISSING: "true"
+    depends_on:
+      dynamodb:
+        condition: service_healthy

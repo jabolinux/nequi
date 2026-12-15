@@ -1,0 +1,42 @@
+# Local stack: Floci (AWS emulator, DynamoDB endpoint) + the franchises API.
+#
+#   docker compose up --build -d
+#   curl -s localhost:8080/actuator/health
+#
+# The API image is also published to OCIR (see infra/terraform/oci and README).
+
+services:
+  floci:
+    image: floci/floci:latest
+    container_name: nequi-floci
+    ports:
+      - "4566:4566"
+    environment:
+      FLOCI_STORAGE_MODE: memory
+      FLOCI_DEFAULT_REGION: us-east-1
+      FLOCI_DEFAULT_ACCOUNT_ID: "000000000000"
+      FLOCI_HOSTNAME: localhost
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:4566/_localstack/health | grep -q dynamodb"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  api:
+    build:
+      context: .
+    image: nequi/franchises-api:1.0.0
+    container_name: nequi-franchises-api
+    ports:
+      - "8080:8080"
+    environment:
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT_URL: http://floci:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      DYNAMODB_TABLE: nequi-franchises
+      CREATE_TABLE_IF_MISSING: "true"
+    depends_on:
+      floci:
+        condition: service_healthy
