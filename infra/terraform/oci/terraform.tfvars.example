@@ -1,0 +1,24 @@
+# Copia este archivo a terraform.tfvars y completa tus OCIDs.
+# Nunca subas terraform.tfvars al repositorio (esta en .gitignore).
+
+tenancy_ocid     = "ocid1.tenancy.oc1..aaaaaaaa..."
+compartment_id   = "ocid1.compartment.oc1..aaaaaaaa..."
+
+# Alternativa a las variables OCI_USER / OCI_FINGERPRINT / OCI_PRIVATE_KEY_PATH
+user_ocid        = ""
+fingerprint      = ""
+private_key_path = ""
+
+region           = "us-ashburn-1"
+ssh_public_key   = "ssh-ed25519 AAAA... correo@dominio"
+
+app_port         = 8080
+app_cidr         = "0.0.0.0/0"
+ssh_cidr         = "203.0.113.10/32"
+
+app_image        = "fra.ocir.io/mi-tenancy/nequi/franchises-api:1.0.0"
+store_image      = "amazon/dynamodb-local:2.5.3"
+
+instance_shape       = "VM.Standard.A1.Flex"
+instance_ocpus       = 1
+instance_memory_gb   = 6
