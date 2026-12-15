@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 372" width="980" height="372" font-family="sans-serif" role="img" aria-label="Tubería reactiva del reporte de producto con más stock por sucursal">
+  <title>Criterio 7: producto con más stock por sucursal</title>
+  <desc>Una consulta por partición produce un Flux de productos que se agrupa por sucursal, se reduce al de mayor stock, se enriquece con el nombre de la sucursal y se ordena.</desc>
+  <defs>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="980" height="372" fill="#ffffff"/>
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Reporte: GET /franchises/{fid}/top-stock-per-branch</text>
+  <text x="32" y="58" font-size="12" fill="#64748b">Sin listas mutables ni bucles: groupBy + reduce con un comparador determinista.</text>
+
+  <g font-size="11">
+    <rect x="32" y="80" width="172" height="80" rx="10" fill="#fffbeb" stroke="#d97706"/>
+    <text x="46" y="104" font-family="monospace" font-size="11" font-weight="700" fill="#92400e">findAllProducts</text>
+    <text x="46" y="124" fill="#334155">Query sobre la partición</text>
+    <text x="46" y="140" fill="#334155">de la franquicia</text>
+    <text x="46" y="154" font-family="monospace" fill="#64748b">Flux&lt;ProductItem&gt;</text>
+
+    <rect x="222" y="80" width="172" height="80" rx="10" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="236" y="104" font-family="monospace" font-size="11" font-weight="700" fill="#6d28d9">groupBy(branchId)</text>
+    <text x="236" y="124" fill="#334155">un sub-flujo</text>
+    <text x="236" y="140" fill="#334155">por sucursal</text>
+    <text x="236" y="154" font-family="monospace" fill="#64748b">Flux&lt;GroupedFlux&gt;</text>
+
+    <rect x="412" y="80" width="172" height="80" rx="10" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="426" y="104" font-family="monospace" font-size="11" font-weight="700" fill="#6d28d9">reduce(best, next)</text>
+    <text x="426" y="124" fill="#334155">BEST_STOCK_FIRST:</text>
+    <text x="426" y="140" fill="#334155">stock desc, nombre asc</text>
+    <text x="426" y="154" font-family="monospace" fill="#64748b">Mono&lt;ProductItem&gt;</text>
+
+    <rect x="602" y="80" width="172" height="80" rx="10" fill="#ffffff" stroke="#0d9488"/>
+    <text x="616" y="104" font-family="monospace" font-size="11" font-weight="700" fill="#0f766e">map(toTopView)</text>
+    <text x="616" y="124" fill="#334155">añade branchName</text>
+    <text x="616" y="140" fill="#334155">con el collectMap</text>
+    <text x="616" y="154" font-family="monospace" fill="#64748b">previo de sucursales</text>
+
+    <rect x="792" y="80" width="156" height="80" rx="10" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="806" y="104" font-family="monospace" font-size="11" font-weight="700" fill="#1d4ed8">sort(branchName)</text>
+    <text x="806" y="124" fill="#334155">respuesta estable</text>
+    <text x="806" y="140" fill="#334155">y reproducible</text>
+    <text x="806" y="154" font-family="monospace" fill="#64748b">Flux&lt;TopStock…&gt;</text>
+  </g>
+
+  <g stroke="#334155" stroke-width="1.6" fill="none">
+    <path d="M204 120 L220 120" marker-end="url(#ar2)"/>
+    <path d="M394 120 L410 120" marker-end="url(#ar2)"/>
+    <path d="M584 120 L600 120" marker-end="url(#ar2)"/>
+    <path d="M774 120 L790 120" marker-end="url(#ar2)"/>
+  </g>
+
+  <!-- example -->
+  <text x="32" y="200" font-size="13" font-weight="700" fill="#0f172a">Ejemplo real del smoke test</text>
+
+  <g font-size="12">
+    <rect x="32" y="214" width="300" height="56" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="48" y="236" font-weight="700" fill="#0f172a">Centro</text>
+    <text x="150" y="236" font-family="monospace" fill="#334155">Gaseosa 40 · Raspadita 12</text>
+    <text x="48" y="258" font-size="11" fill="#64748b">dos productos, un ganador</text>
+
+    <rect x="32" y="282" width="300" height="56" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+    <text x="48" y="304" font-weight="700" fill="#0f172a">Nordoccidente</text>
+    <text x="180" y="304" font-family="monospace" fill="#334155">Café 7 · Empanada 7</text>
+    <text x="48" y="326" font-size="11" fill="#64748b">empate: gana el nombre anterior</text>
+
+    <rect x="400" y="214" width="220" height="56" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
+    <text x="416" y="236" font-weight="700" fill="#15803d">Centro -> Gaseosa</text>
+    <text x="416" y="258" font-family="monospace" font-size="12" fill="#334155">stock 40</text>
+
+    <rect x="400" y="282" width="220" height="56" rx="10" fill="#f0fdf4" stroke="#16a34a"/>
+    <text x="416" y="304" font-weight="700" fill="#15803d">Nordoccidente -> Café</text>
+    <text x="416" y="326" font-family="monospace" font-size="12" fill="#334155">stock 7</text>
+  </g>
+
+  <g stroke="#16a34a" stroke-width="1.6" fill="none">
+    <path d="M332 242 L398 242" marker-end="url(#ar2)"/>
+    <path d="M332 310 L398 310" marker-end="url(#ar2)"/>
+  </g>
+
+  <g font-size="11" fill="#64748b">
+    <text x="650" y="228">reduce sin valor semilla: si la sucursal no tiene</text>
+    <text x="650" y="244">productos el sub-flujo queda vacío y esa sucursal</text>
+    <text x="650" y="260">no aparece en el reporte (regla de negocio).</text>
+    <text x="650" y="288">Flux no expone min(Comparator): por eso el máximo</text>
+    <text x="650" y="304">se obtiene con reduce y un comparador explícito.</text>
+    <text x="650" y="332">Al bajar el stock de Gaseosa a 5, el reporte pasa</text>
+    <text x="650" y="348">a Raspadita: se recalcula, no se guarda en caché.</text>
+  </g>
+</svg>

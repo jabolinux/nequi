@@ -10,8 +10,8 @@ en `localhost:4566`.
 $ ./mvnw test
 Tests run: 3, Failures: 0, Errors: 0, Skipped: 0 -- in com.nequi.franchises.FranchiseApiIntegrationTest
 Tests run: 15, Failures: 0, Errors: 0, Skipped: 0 -- in com.nequi.franchises.service.FranchiseServiceTest
-Tests run: 13, Failures: 0, Errors: 0, Skipped: 0 -- in com.nequi.franchises.web.FranchiseControllerTest
-Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0 -- in com.nequi.franchises.web.FranchiseControllerTest
+Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
@@ -112,9 +112,41 @@ El pipeline (`.github/workflows/ci.yml`) levanta `amazon/dynamodb-local:2.5.3`,
 ejecuta `./mvnw verify` con `TEST_DYNAMODB_ENDPOINT=http://localhost:8000` y
 construye la imagen con el `Dockerfile` multi-stage. Al pasar en el runner queda
 verificado que el `Dockerfile` y la prueba de integración son portables: lo único
-particular de esta máquina es el sandbox (ver §6).
+particular de esta máquina es el sandbox (ver §8).
 
-## 6. Notas del entorno de desarrollo
+## 6. Errores
+
+Además de los códigos del smoke test, `FranchiseControllerTest` comprueba que un
+`IllegalArgumentException` señalizado dentro de la tubería reactiva responde
+400 `VALIDATION_FAILED` y no cae al 500 genérico:
+
+```
+an error signalled inside the pipeline with IllegalArgumentException answers 400
+```
+
+## 7. Diagramas
+
+Nueve diagramas en `docs/diagrams/`, en SVG vectorial y sin dependencias externas
+(fuentes del sistema, sin guiones ni scripts):
+
+| Archivo | Contenido |
+|---|---|
+| `architecture.svg` | las seis capas de una petición y las tarjetas de advice y configuración |
+| `data-model.svg` | la tabla única: particiones, prefijos del sort key y patrones de consulta |
+| `report-algorithm.svg` | la tubería del criterio 7 con el ejemplo del smoke test |
+| `error-flow.svg` | excepción → handler → código HTTP |
+| `git-workflow.svg` | ramas por hito, PR a main y tags annotated |
+| `deployment.svg` | los tres entornos: local, Compose y OCI |
+| `mono-flux.svg` | desenlaces de Mono y Flux (valor, vacío, error) |
+| `lazy-subscription.svg` | ensamblar contra suscribir, y el papel de `Mono.defer` |
+| `add-branch-flow.svg` | un POST por dentro con sus cortocircuitos 400/404/409 |
+
+Verificación de cada archivo: XML bien formado (`xml.dom.minidom`), renderizado a
+PNG con `cairosvg` y revisado visualmente para descartar textos solapados o
+recortados, y servido por GitHub como `image/svg+xml` (el README los muestra
+como imágenes).
+
+## 8. Notas del entorno de desarrollo
 
 - **Floci como motor.** Las imágenes `amazon/dynamodb-local` (2.5.3 y `latest`)
   no arrancan en este host: el JVM del contenedor aborta en

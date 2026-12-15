@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" font-family="sans-serif" role="img" aria-label="Diferencia entre ensamblar la tubería reactiva y suscribirse a ella, y el papel de Mono.defer">
+  <title>Perezoso de verdad: ensamblar no es ejecutar</title>
+  <desc>Llamar al método solo construye la descripción del pipeline. Nada ocurre hasta que el framework se suscribe, y Mono.defer retrasa además la construcción de cada tramo para que un guard fallido no llegue ni a crear la escritura.</desc>
+  <defs>
+    <marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="ar6r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#e11d48"/>
+    </marker>
+  </defs>
+  <rect width="920" height="460" fill="#ffffff"/>
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Perezoso de verdad: ensamblar no es ejecutar</text>
+  <text x="32" y="58" font-size="12" fill="#64748b">Construir la tubería no hace salir el agua; el grifo lo abre quien se suscribe, aquí Spring WebFlux.</text>
+
+  <!-- assemble -->
+  <rect x="32" y="80" width="400" height="300" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="52" y="106" font-size="13" font-weight="700" fill="#0f172a">1 · Al llamar al método</text>
+  <text x="52" y="124" font-size="11" fill="#64748b">cero peticiones a DynamoDB</text>
+
+  <g font-size="11" font-family="monospace" fill="#0f172a">
+    <text x="52" y="150">Mono.defer(() -&gt; {</text>
+    <text x="66" y="168">String clean = requireName(name);</text>
+    <text x="66" y="186">return noFranchiseNamed(clean)</text>
+    <text x="80" y="204">.then(Mono.defer(() -&gt;</text>
+    <text x="94" y="222">  repository.insertFranchise(…)))</text>
+    <text x="80" y="240">.map(FranchiseService::toView);</text>
+    <text x="66" y="258">});</text>
+  </g>
+
+  <g font-size="11" fill="#334155">
+    <text x="52" y="292">El resultado es una descripción del</text>
+    <text x="52" y="308">pipeline, no un resultado.</text>
+    <text x="52" y="336" fill="#be123c">Sin defer, insertFranchise(…) ya estaría</text>
+    <text x="52" y="352" fill="#be123c">construido aunque el guard falle.</text>
+  </g>
+
+  <!-- subscribe -->
+  <rect x="460" y="80" width="428" height="300" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="480" y="106" font-size="13" font-weight="700" fill="#0f172a">2 · Al suscribirse el framework</text>
+  <text x="480" y="124" font-size="11" fill="#64748b">llega la petición HTTP y se abre el grifo</text>
+
+  <g font-size="11">
+    <rect x="480" y="140" width="360" height="34" rx="8" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="494" y="161" fill="#0f172a">requireName(name) — en blanco: IllegalArgument</text>
+
+    <rect x="480" y="184" width="360" height="34" rx="8" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="494" y="205" fill="#0f172a">noFranchiseNamed(clean) — duplicado: Conflict</text>
+
+    <rect x="480" y="228" width="360" height="34" rx="8" fill="#fffbeb" stroke="#d97706"/>
+    <text x="494" y="249" fill="#0f172a">insertFranchise(…) — PutItem con id nuevo</text>
+
+    <rect x="480" y="272" width="360" height="34" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="494" y="293" fill="#0f172a">map(toView) — 201 Created + Location</text>
+  </g>
+
+  <g stroke="#334155" stroke-width="1.6" fill="none">
+    <path d="M660 174 L660 182" marker-end="url(#ar6)"/>
+    <path d="M660 218 L660 226" marker-end="url(#ar6)"/>
+    <path d="M660 262 L660 270" marker-end="url(#ar6)"/>
+  </g>
+
+  <rect x="480" y="322" width="360" height="42" rx="8" fill="#fef2f2" stroke="#e11d48"/>
+  <text x="494" y="340" font-size="11" font-weight="700" fill="#be123c">corte: los tramos siguientes no se ejecutan</text>
+  <text x="494" y="356" font-size="11" fill="#334155">y, gracias a defer, ni siquiera se construyen</text>
+
+  <g stroke="#e11d48" stroke-width="1.4" stroke-dasharray="5 3" fill="none">
+    <path d="M840 157 H872 V343 H844" marker-end="url(#ar6r)"/>
+  </g>
+
+  <rect x="32" y="398" width="856" height="48" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="52" y="418" font-size="11" font-weight="700" fill="#6d28d9">Regla</text>
+  <text x="52" y="436" font-size="11" fill="#334155">Mono.defer(supplier) = «no construyas ese tramo ahora, constrúyelo al suscribirte».</text>
+  <text x="560" y="436" font-size="11" fill="#334155">Un guard que falla evita el I/O siguiente, no lo anula después.</text>
+</svg>
