@@ -1,93 +1,125 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="sans-serif" role="img" aria-label="Workflow de git: ramas por hito, pull requests a main y tags annotated">
-  <title>Workflow de git usado en la entrega</title>
-  <desc>Cada hito verificado quedó en su propia rama y en un tag annotated; el trabajo posterior entró a main por pull request, y cada push y PR ejecuta el pipeline.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="sans-serif" role="img" aria-label="Workflow de git: cuatro hitos directos con rama y tag, luego tres pull requests a main, todos con pipeline">
+  <title>Workflow de git de la entrega</title>
+  <desc>Los cuatro primeros hitos entraron a main con su rama y su tag annotated; el resto del trabajo entró por pull request. Cada push y cada PR ejecuta el pipeline con DynamoDB Local, mvnw verify y docker build.</desc>
   <defs>
-    <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="w1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#7c3aed"/>
     </marker>
+    <marker id="w2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0d9488"/>
+    </marker>
   </defs>
-  <rect width="960" height="430" fill="#ffffff"/>
-  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Workflow: rama por hito, PR a main, tag por hito verificado</text>
-  <text x="32" y="58" font-size="12" fill="#64748b">Cada tag annotated responde a un estado que pasó pruebas; nada llega a main sin pipeline verde.</text>
+  <rect width="1000" height="560" fill="#ffffff"/>
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Workflow: hitos con rama y tag, y todo lo demás por pull request</text>
+  <text x="32" y="58" font-size="12" fill="#64748b">Cada tag annotated marca un estado que pasó pruebas; ningún merge llega a main sin pipeline verde.</text>
 
-  <!-- branch tips above -->
+  <!-- branch tips -->
   <g font-size="10" fill="#2563eb" text-anchor="middle" font-family="monospace">
-    <path d="M80 108 L80 92" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
-    <text x="80" y="86">api-reactiva</text>
-    <path d="M200 108 L200 92" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
-    <text x="200" y="86">docker</text>
-    <path d="M320 108 L320 92" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
-    <text x="320" y="86">iac-terraform</text>
-    <path d="M440 108 L440 92" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
-    <text x="440" y="86">docs</text>
+    <path d="M90 158 L90 124" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="90" y="116">api-reactiva</text>
+    <path d="M210 158 L210 124" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="210" y="116">docker</text>
+    <path d="M330 158 L330 124" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="330" y="116">iac-terraform</text>
+    <path d="M450 158 L450 124" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="450" y="116">docs</text>
+  </g>
+
+  <!-- merge labels above -->
+  <g font-size="10" fill="#6d28d9" text-anchor="middle">
+    <text x="600" y="120">merge PR #1</text>
+    <text x="600" y="133" fill="#94a3b8">ci-and-license</text>
+    <text x="730" y="120">merge PR #2</text>
+    <text x="730" y="133" fill="#94a3b8">docs-ci-evidence</text>
+    <text x="880" y="120">merge PR #3</text>
+    <text x="880" y="133" fill="#94a3b8">docs-diagramas</text>
   </g>
 
   <!-- main -->
-  <path d="M60 120 H900" stroke="#334155" stroke-width="2.4"/>
-  <text x="60" y="112" font-size="11" font-weight="700" fill="#334155">main</text>
+  <path d="M56 170 H960" stroke="#334155" stroke-width="2.6"/>
+  <text x="56" y="160" font-size="11" font-weight="700" fill="#334155">main</text>
 
   <g fill="#ffffff" stroke="#334155" stroke-width="2">
-    <circle cx="80" cy="120" r="9"/>
-    <circle cx="200" cy="120" r="9"/>
-    <circle cx="320" cy="120" r="9"/>
-    <circle cx="440" cy="120" r="9"/>
-    <circle cx="620" cy="120" r="9" fill="#f5f3ff" stroke="#7c3aed"/>
-    <circle cx="740" cy="120" r="9" fill="#f5f3ff" stroke="#7c3aed"/>
-    <circle cx="880" cy="120" r="9" fill="#f0fdf4" stroke="#16a34a"/>
+    <circle cx="90" cy="170" r="9"/>
+    <circle cx="210" cy="170" r="9"/>
+    <circle cx="330" cy="170" r="9"/>
+    <circle cx="450" cy="170" r="9"/>
+  </g>
+  <g fill="#f5f3ff" stroke="#7c3aed" stroke-width="2">
+    <circle cx="600" cy="170" r="9"/>
+    <circle cx="730" cy="170" r="9"/>
+    <circle cx="880" cy="170" r="9"/>
   </g>
 
   <!-- tags below -->
   <g font-size="10" fill="#64748b" text-anchor="middle" font-family="monospace">
-    <path d="M80 132 L80 150" stroke="#cbd5e1" stroke-width="1.2"/>
-    <text x="80" y="164">api_reactiva_</text>
-    <text x="80" y="177">dynamodb</text>
+    <path d="M90 182 L90 200" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="90" y="214">api_reactiva_</text>
+    <text x="90" y="227">dynamodb</text>
 
-    <path d="M200 132 L200 150" stroke="#cbd5e1" stroke-width="1.2"/>
-    <text x="200" y="164">docker_compose_</text>
-    <text x="200" y="177">verificado</text>
+    <path d="M210 182 L210 200" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="210" y="214">docker_compose_</text>
+    <text x="210" y="227">verificado</text>
 
-    <path d="M320 132 L320 150" stroke="#cbd5e1" stroke-width="1.2"/>
-    <text x="320" y="164">iac_terraform_</text>
-    <text x="320" y="177">validado</text>
+    <path d="M330 182 L330 200" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="330" y="214">iac_terraform_</text>
+    <text x="330" y="227">validado</text>
 
-    <path d="M440 132 L440 150" stroke="#cbd5e1" stroke-width="1.2"/>
-    <text x="440" y="164">documentacion_</text>
-    <text x="440" y="177">completa</text>
+    <path d="M450 182 L450 200" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="450" y="214">documentacion_</text>
+    <text x="450" y="227">completa</text>
 
-    <path d="M880 132 L880 150" stroke="#cbd5e1" stroke-width="1.2"/>
-    <text x="880" y="164" fill="#15803d">entrega_final</text>
-  </g>
+    <path d="M730 182 L730 200" stroke="#86efac" stroke-width="1.4"/>
+    <text x="730" y="214" fill="#15803d">entrega_final</text>
 
-  <g font-size="10" fill="#6d28d9" text-anchor="middle">
-    <text x="620" y="164">merge PR #1</text>
-    <text x="620" y="177">ci + license</text>
-    <text x="740" y="164">merge PR #2</text>
-    <text x="740" y="177">evidencia CI</text>
+    <path d="M880 182 L880 200" stroke="#86efac" stroke-width="1.4"/>
+    <text x="880" y="214" fill="#15803d">diagramas_svg</text>
   </g>
 
   <!-- feature lanes -->
-  <path d="M470 250 H620" stroke="#7c3aed" stroke-width="2"/>
-  <path d="M620 250 L620 134" stroke="#7c3aed" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
-  <circle cx="545" cy="250" r="9" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
-  <text x="470" y="242" font-size="11" font-weight="700" fill="#7c3aed">ci-and-license</text>
-  <text x="545" y="278" font-size="10" fill="#64748b" text-anchor="middle">workflow + LICENSE</text>
+  <g stroke="#7c3aed" stroke-width="2" fill="none">
+    <path d="M470 290 H600"/>
+    <path d="M600 290 L600 184" marker-end="url(#w1)"/>
+    <path d="M570 350 H730"/>
+    <path d="M730 350 L730 184" marker-end="url(#w1)"/>
+    <path d="M700 410 H880"/>
+    <path d="M880 410 L880 184" marker-end="url(#w1)"/>
+  </g>
 
-  <path d="M590 330 H740" stroke="#7c3aed" stroke-width="2"/>
-  <path d="M740 330 L740 134" stroke="#7c3aed" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
-  <circle cx="665" cy="330" r="9" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
-  <text x="590" y="322" font-size="11" font-weight="700" fill="#7c3aed">docs-ci-evidence</text>
-  <text x="665" y="358" font-size="10" fill="#64748b" text-anchor="middle">evidencia del pipeline</text>
+  <g fill="#ffffff" stroke="#7c3aed" stroke-width="2">
+    <circle cx="535" cy="290" r="8"/>
+    <circle cx="640" cy="350" r="8"/>
+    <circle cx="760" cy="410" r="8"/>
+    <circle cx="812" cy="410" r="8"/>
+  </g>
+
+  <g font-size="11">
+    <text x="470" y="278" font-weight="700" fill="#7c3aed">ci-and-license</text>
+    <text x="470" y="312" font-size="10" fill="#64748b">workflow de CI + LICENSE MIT</text>
+
+    <text x="570" y="338" font-weight="700" fill="#7c3aed">docs-ci-evidence</text>
+    <text x="570" y="372" font-size="10" fill="#64748b">evidencia del pipeline</text>
+
+    <text x="700" y="398" font-weight="700" fill="#7c3aed">docs-diagramas</text>
+    <text x="700" y="432" font-size="10" fill="#64748b">Fix: handler 400 · Docs: 9 SVG</text>
+  </g>
+
+  <!-- ci band -->
+  <rect x="56" y="452" width="904" height="52" rx="10" fill="#f0fdfa" stroke="#0d9488"/>
+  <text x="76" y="474" font-size="11" font-weight="700" fill="#0f766e">Pipeline en cada push y en cada PR</text>
+  <text x="76" y="492" font-size="11" fill="#334155">amazon/dynamodb-local  ->  ./mvnw verify (32 pruebas)  ->  docker build de la imagen multi-stage  ->  artefacto del jar</text>
 
   <!-- legend -->
   <g font-size="11" fill="#334155">
-    <circle cx="70" cy="400" r="7" fill="#ffffff" stroke="#334155" stroke-width="2"/>
-    <text x="86" y="404">commit verificado</text>
-    <circle cx="215" cy="400" r="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
-    <text x="231" y="404">merge de pull request</text>
-    <path d="M370 400 H400" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
-    <text x="408" y="404">punta de rama por hito</text>
-    <path d="M560 393 v14" stroke="#cbd5e1" stroke-width="1.2"/>
-    <text x="572" y="404">tag annotated</text>
-    <text x="680" y="404" fill="#64748b">git push --follow-tags en cada hito</text>
+    <circle cx="70" cy="534" r="7" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+    <text x="86" y="538">commit de hito</text>
+    <circle cx="200" cy="534" r="7" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+    <text x="216" y="538">merge de pull request</text>
+    <path d="M360 534 H390" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="398" y="538">punta de rama por hito</text>
+    <path d="M548 528 H584" stroke="#334155" stroke-width="2"/>
+    <path d="M566 530 v10" stroke="#cbd5e1" stroke-width="1.4"/>
+    <text x="596" y="538">tag annotated</text>
+    <text x="680" y="538" fill="#64748b">git push --follow-tags en cada hito</text>
   </g>
 </svg>
