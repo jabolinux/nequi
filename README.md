@@ -122,7 +122,10 @@ Variables de entorno (todas con default para local):
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `test` / `test` | Credenciales estáticas; vacías ⇒ cadena de credenciales de AWS |
 | `DYNAMODB_TABLE` | `nequi-franchises` | Nombre de la tabla |
 | `CREATE_TABLE_IF_MISSING` | `true` | Crea la tabla al arrancar; `false` cuando la administra Terraform |
-| `SERVER_PORT` | `8080` | Puerto HTTP |
+| `SERVER_PORT` | `8080` | Puerto HTTP; `SERVER_PORT=9080 ./mvnw spring-boot:run` si 8080 está ocupado |
+
+> En el equipo de desarrollo el 8080 lo ocupa un servicio local (ORDS), así que
+> las verificaciones de `docs/RESULTS.md` se hicieron con `SERVER_PORT=8090`.
 
 ## 5. Docker
 
@@ -257,6 +260,8 @@ docs/                API.md y RESULTS.md (evidencia de la verificación)
 - `./scripts/smoke-test.sh`: **30 comprobaciones, 0 fallos** contra la API
   empaquetada y contra `mvn spring-boot:run`.
 - `terraform validate` en los dos módulos: sin errores.
+- GitHub Actions (`.github/workflows/ci.yml`): verde en push y en pull request,
+  con DynamoDB Local como motor y `docker build` del `Dockerfile` multi-stage.
 - Evidencia completa en [docs/RESULTS.md](docs/RESULTS.md).
 
 ## 12. Workflow de desarrollo

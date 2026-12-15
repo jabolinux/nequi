@@ -100,7 +100,21 @@ Success! The configuration is valid.
 
 No se crearon recursos en la nube: el `apply` queda a criterio del evaluador.
 
-## 5. Notas del entorno de desarrollo
+## 5. CI en GitHub Actions
+
+```
+$ gh run list
+completed  success  Merge pull request #1 from jabolinux/ci-and-license  ci  main  push
+completed  success  Ci: pipeline de pruebas y empaquetado                ci  ci-and-license  pull_request
+```
+
+El pipeline (`.github/workflows/ci.yml`) levanta `amazon/dynamodb-local:2.5.3`,
+ejecuta `./mvnw verify` con `TEST_DYNAMODB_ENDPOINT=http://localhost:8000` y
+construye la imagen con el `Dockerfile` multi-stage. Al pasar en el runner queda
+verificado que el `Dockerfile` y la prueba de integración son portables: lo único
+particular de esta máquina es el sandbox (ver §6).
+
+## 6. Notas del entorno de desarrollo
 
 - **Floci como motor.** Las imágenes `amazon/dynamodb-local` (2.5.3 y `latest`)
   no arrancan en este host: el JVM del contenedor aborta en
