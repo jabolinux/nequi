@@ -84,6 +84,20 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /**
+     * 400 - a value the domain refuses reached the service, for instance a blank
+     * name that bean validation should have stopped at the DTO. Signalled as an
+     * error inside the pipeline, so it still answers 400 instead of falling into
+     * the catch-all 500.
+     */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ProblemDetail handleIllegalArgument(IllegalArgumentException ex, ServerWebExchange exchange) {
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "validation-failed", "Validation failed",
+                ex.getMessage() == null ? "The request is not valid" : ex.getMessage(), exchange);
+        problem.setProperty("code", "VALIDATION_FAILED");
+        return problem;
+    }
+
     /** 400 - malformed or unreadable JSON body. */
     @ExceptionHandler(ServerWebInputException.class)
     public ProblemDetail handleServerWebInput(ServerWebInputException ex, ServerWebExchange exchange) {

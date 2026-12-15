@@ -110,6 +110,7 @@ Formato RFC 7807 con `code` y, cuando aplica, `resource`/`attribute`/`value`.
 | Franquicia, sucursal o producto inexistente | 404 | `RESOURCE_NOT_FOUND` |
 | Nombre repetido en el mismo ámbito | 409 | `DUPLICATE_NAME` |
 | Campo inválido (`name` vacío, `stock` negativo o ausente) | 400 | `VALIDATION_FAILED` |
+| Nombre en blanco que llega al servicio (red final, sin pasar por el DTO) | 400 | `VALIDATION_FAILED` |
 | JSON mal formado | 400 | `INVALID_BODY` |
 | Cuerpo que no es JSON | 415 | `UNSUPPORTED_MEDIA_TYPE` |
 | DynamoDB no responde | 503 | `PERSISTENCE_UNAVAILABLE` |

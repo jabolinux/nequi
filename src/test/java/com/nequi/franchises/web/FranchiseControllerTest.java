@@ -74,6 +74,23 @@ class FranchiseControllerTest {
     }
 
     @Test
+    @DisplayName("an error signalled inside the pipeline with IllegalArgumentException answers 400")
+    void illegalArgumentInsidePipelineIsBadRequest() {
+        when(service.createFranchise("Nequi Medellin"))
+                .thenReturn(Mono.error(new IllegalArgumentException("name must not be blank")));
+
+        client.post().uri(BASE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{\"name\":\"Nequi Medellin\"}")
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody()
+                .jsonPath("$.code").isEqualTo("VALIDATION_FAILED")
+                .jsonPath("$.title").isEqualTo("Validation failed")
+                .jsonPath("$.detail").isEqualTo("name must not be blank");
+    }
+
+    @Test
     @DisplayName("POST /franchises with a malformed body answers 400 INVALID_BODY")
     void createFranchiseMalformedBody() {
         client.post().uri(BASE)
