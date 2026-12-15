@@ -279,9 +279,10 @@ Repositorio público con `main` como rama estable y el trabajo entrando por
 2. Commits pequeños con prefijo de área (`Feat:`, `Fix:`, `Docs:`, `Test:`) y
    cuerpo explicando el *por qué* y las mediciones.
 3. PR contra `main` con el resultado de `./mvnw test` y del smoke test pegado.
-4. Merge y `git tag -a <hito>` **annotated** sobre el commit que quedó verificado
-   (`api_reactiva_dynamodb`, `docker_compose_verificado`,
-   `iac_terraform_validado`, `documentacion_completa`, `entrega_final`).
+4. Merge y `git tag -a <hito>` **annotated** sobre el commit que quedó verificado,
+   subido con `git push --follow-tags` (`api_reactiva_dynamodb`,
+   `docker_compose_verificado`, `iac_terraform_validado`,
+   `documentacion_completa`, `entrega_final`, `diagramas_svg`).
 5. `.github/workflows/ci.yml` ejecuta pruebas + empaquetado en cada push y PR:
    levanta DynamoDB Local, corre `./mvnw verify` (la prueba de integración usa ese
    motor vía `TEST_DYNAMODB_ENDPOINT`) y construye la imagen Docker.
