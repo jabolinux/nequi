@@ -30,7 +30,7 @@ sucursales y los productos con stock de cada sucursal, con persistencia en
 | Plus | Estado | Detalle |
 |---|---|---|
 | Empaquetar con Docker | ✅ | `Dockerfile` multi-stage + `docker-compose.yml` |
-| Programación funcional / reactiva | ✅ | WebFlux + Reactor: `Mono`/`Flux`, `groupBy`, `reduce`, `flatMap`; cero bloqueos |
+| Programación funcional / reactiva | ✅ | WebFlux + Reactor: `Mono`/`Flux`, `groupBy`, `reduce`, `flatMap`; cero bloqueos ([guía](docs/REACTIVE.md)) |
 | Actualizar nombre de franquicia | ✅ | `PUT /api/v1/franchises/{fid}` |
 | Actualizar nombre de sucursal | ✅ | `PUT .../branches/{bid}` |
 | Actualizar nombre de producto | ✅ | `PUT .../products/{pid}` |
@@ -45,34 +45,24 @@ cascada de franquicia y sucursal, validación de entradas, errores RFC 7807 y
 
 ## 2. Arquitectura
 
-```
- curl ──▶ FranchiseController (WebFlux, Mono/Flux)
-              │
-              ▼
-          FranchiseService        reglas: unicidad de nombre por ámbito,
-              │                   existencia de padres, reporte de máximo stock
-              ▼
-        FranchiseRepository (puerto)
-              │
-              ▼
-   DynamoDbFranchiseRepository (adaptador)
-              │  DynamoDbEnhancedAsyncClient  ── no bloquea el event loop
-              ▼
-           DynamoDB  ◀── Floci (localhost:4566) en local / AWS en la nube
-```
+![Arquitectura por capas](docs/diagrams/architecture.svg)
 
-**Diseño de tabla única (single-table).** Todo el agregado vive en una tabla, con
-una partición por franquicia: una sola consulta lee la franquicia completa.
+Todo el camino es reactivo: el `Controller` y el `Service` devuelven `Mono`/`Flux`,
+el puerto `FranchiseRepository` no conoce HTTP ni DynamoDB, y el adaptador usa el
+cliente asíncrono del SDK v2. Ningún hilo espera a la base de datos.
 
-```
-pk = "FRANCHISE#<franchiseId>"                     ← partición de la franquicia
-   sk = "FRANCHISE#<franchiseId>"                  ← la franquicia
-   sk = "BRANCH#<branchId>"                        ← una sucursal
-   sk = "PRODUCT#<branchId>#<productId>"           ← un producto
-```
+### Tabla única, una partición por franquicia
 
-Los prefijos literales `BRANCH#` y `PRODUCT#` hacen que un `begins_with` sobre el
-sort key seleccione un único tipo de entidad, sin filtros ni escaneos.
+![Diseño de tabla única](docs/diagrams/data-model.svg)
+
+`pk` siempre es `FRANCHISE#<franchiseId>`; el `sk` lleva prefijo de tipo
+(`FRANCHISE#`, `BRANCH#`, `PRODUCT#<branchId>#`). Los prefijos literales hacen que
+un `begins_with` sobre el sort key seleccione un único tipo de entidad, sin filtros
+ni escaneos, y que una sola consulta lea la franquicia entera.
+
+### Criterio 7: producto con más stock por sucursal
+
+![Reporte de máximo stock por sucursal](docs/diagrams/report-algorithm.svg)
 
 **Decisiones relevantes**
 
@@ -89,7 +79,7 @@ sort key seleccione un único tipo de entidad, sin filtros ni escaneos.
 - **Reporte de máximo stock**: `groupBy(branchId)` + `reduce` con comparador
   *stock desc, nombre asc*, de modo que un empate devuelve siempre el mismo
   producto y el resultado es reproducible.
-- **Errores RFC 7807** con `code`, `resource`, `attribute` y `value`.
+- **Errores RFC 7807** con `code`, `resource`, `attribute` y `value` (ver §9).
 
 ---
 
@@ -129,6 +119,8 @@ Variables de entorno (todas con default para local):
 
 ## 5. Docker
 
+![Los tres entornos de la solución](docs/diagrams/deployment.svg)
+
 ```bash
 docker compose up --build -d          # Floci + API
 curl -s localhost:8080/actuator/health
@@ -148,7 +140,7 @@ público: `docker compose -f docker-compose.ddb-local.yml up --build -d`.
 | Suite | Qué cubre |
 |---|---|
 | `FranchiseServiceTest` (15) | Reglas de negocio con `StepVerifier` y repositorio mockeado |
-| `FranchiseControllerTest` (13) | Capa web: códigos 201/204/400/404/409, cabecera `Location`, validaciones, problem+json |
+| `FranchiseControllerTest` (14) | Capa web: 201/204/400/404/409, cabecera `Location`, validaciones, problem+json |
 | `FranchiseApiIntegrationTest` (3) | Flujo completo contra un motor DynamoDB real (Floci), incluyendo 404/409 y borrado en cascada |
 
 La prueba de integración se ejecuta sola si hay un motor disponible y se omite
@@ -235,6 +227,17 @@ curl -s localhost:8080/api/v1/franchises/$FID/top-stock-per-branch
   "productName":"Cafe","stock":7}]
 ```
 
+### Errores
+
+![De la excepción al código HTTP](docs/diagrams/error-flow.svg)
+
+```json
+{"type":"urn:nequi:error:resource-not-found","title":"Resource not found","status":404,
+ "detail":"Branch with id 'b-0' was not found",
+ "instance":"/api/v1/franchises/f-1/branches/b-0",
+ "code":"RESOURCE_NOT_FOUND","resource":"Branch","attribute":"id","value":"b-0"}
+```
+
 ## 10. Estructura
 
 ```
@@ -251,12 +254,13 @@ infra/floci/         Emulador AWS local
 infra/terraform/aws  Tabla DynamoDB + GSI por nombre
 infra/terraform/oci  VCN, subred, security list, instancia y cloud-init
 scripts/smoke-test.sh  Verificación end to end con curl
-docs/                API.md y RESULTS.md (evidencia de la verificación)
+docs/                API.md, REACTIVE.md y RESULTS.md
+docs/diagrams/       Los diagramas de este README, en SVG
 ```
 
 ## 11. Verificación realizada
 
-- `./mvnw test`: **31 pruebas, 0 fallos** (3 de ellas end to end contra Floci).
+- `./mvnw test`: **32 pruebas, 0 fallos** (3 de ellas end to end contra Floci).
 - `./scripts/smoke-test.sh`: **30 comprobaciones, 0 fallos** contra la API
   empaquetada y contra `mvn spring-boot:run`.
 - `terraform validate` en los dos módulos: sin errores.
@@ -266,14 +270,10 @@ docs/                API.md y RESULTS.md (evidencia de la verificación)
 
 ## 12. Workflow de desarrollo
 
+![Workflow de git de la entrega](docs/diagrams/git-workflow.svg)
+
 Repositorio público con `main` como rama estable y el trabajo entrando por
 *pull request*:
-
-```
-main ──●───────●────────●───────●──────●  (merge de PR)
-        \     / \      / \     /
-         hito1   hito2   hito3   rama de feature
-```
 
 1. Rama por hito o feature (`api-reactiva`, `docker`, `iac-terraform`, `docs`).
 2. Commits pequeños con prefijo de área (`Feat:`, `Fix:`, `Docs:`, `Test:`) y
@@ -281,7 +281,7 @@ main ──●───────●────────●─────
 3. PR contra `main` con el resultado de `./mvnw test` y del smoke test pegado.
 4. Merge y `git tag -a <hito>` **annotated** sobre el commit que quedó verificado
    (`api_reactiva_dynamodb`, `docker_compose_verificado`,
-   `iac_terraform_validado`, `documentacion_completa`).
+   `iac_terraform_validado`, `documentacion_completa`, `entrega_final`).
 5. `.github/workflows/ci.yml` ejecuta pruebas + empaquetado en cada push y PR:
    levanta DynamoDB Local, corre `./mvnw verify` (la prueba de integración usa ese
    motor vía `TEST_DYNAMODB_ENDPOINT`) y construye la imagen Docker.
@@ -300,3 +300,42 @@ responde a un estado que pasó pruebas.
   para demostración; producción pediría un servicio administrado.
 - Observabilidad: trazas correlacionadas y métricas de negocio; seguridad: JWT/OIDC
   y autorización por franquicia.
+
+## 14. Programación reactiva: Mono y Flux
+
+Guía completa, operador por operador y con el código real:
+**[docs/REACTIVE.md](docs/REACTIVE.md)**.
+
+![Mono y Flux: los tres desenlaces](docs/diagrams/mono-flux.svg)
+
+`Mono<T>` emite 0 o 1 valor; `Flux<T>` emite 0..N. Los dos terminan en
+completación o en error, y el error sustituye al valor: nunca ocurren las dos
+cosas. De ahí las tres reglas de oro:
+
+1. **Nada se ejecuta hasta suscribirse**: construir la tubería no es ejecutarla.
+2. **Los errores viajan por la tubería**: no son excepciones que rompan el hilo.
+3. **`Mono` = 0 ó 1, `Flux` = 0..N**: se elige por cuántos resultados se esperan.
+
+### Qué hace cada operador en este proyecto
+
+| Operador | Para qué | Dónde |
+|---|---|---|
+| `Mono.defer` / `Flux.defer` | que un guard fallido no llegue ni a construir la escritura | cada método de `FranchiseService` |
+| `then` | encadenar dependencias sin conservar el valor | `requireFranchise(fid).then(...)` |
+| `switchIfEmpty` | convertir una completación vacía en 404 | `requireFranchise`, `requireBranch` |
+| `filter` + `hasElements` | detectar el nombre repetido del ámbito | `noBranchNamed`, `noProductNamed` |
+| `flatMap` | leer los productos de cada sucursal | `findBranchesWithProducts` |
+| `collectMap` | tener el mapa `branchId → branchName` | `findTopStockPerBranch` |
+| `groupBy` + `reduce` | el máximo de stock por sucursal | `findTopStockPerBranch` |
+| `zip` | detalle de la franquicia y sus sucursales a la vez | `findFranchise` |
+| `sort` | respuesta estable | todos los listados y el reporte |
+
+### Un POST por dentro
+
+![POST de sucursal paso a paso](docs/diagrams/add-branch-flow.svg)
+
+Cinco tramos perezosos y tres salidas anticipadas: 400 si el nombre llega en
+blanco al servicio, 404 si la franquicia no existe, 409 si el nombre ya está
+usado en la sucursal, y 201 con `Location` cuando todo pasa. Sin `try`/`catch` en
+ningún sitio: el error es una señal más del flujo y `GlobalExceptionHandler` es el
+único que decide el status.

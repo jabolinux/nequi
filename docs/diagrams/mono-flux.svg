@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 540" width="920" height="540" font-family="sans-serif" role="img" aria-label="Diagramas de canicas de Mono y Flux con valor, vacío y error">
+  <title>Mono y Flux: los tres desenlaces posibles</title>
+  <desc>Mono emite cero o un valor; Flux emite cero o muchos. Cada flujo termina en completación o en error, y el error sustituye al valor: nunca ocurren los dos.</desc>
+  <rect width="920" height="540" fill="#ffffff"/>
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Mono y Flux: los tres desenlaces posibles</text>
+  <text x="32" y="58" font-size="12" fill="#64748b">Completar no es un valor: un Mono que completa vacío es el 404; un Flux vacío es una lista vacía.</text>
+
+  <text x="32" y="96" font-size="13" font-weight="700" fill="#1d4ed8">Mono&lt;T&gt; — 0 o 1 elemento</text>
+  <text x="32" y="286" font-size="13" font-weight="700" fill="#6d28d9">Flux&lt;T&gt; — 0..N elementos</text>
+
+  <g font-size="11" fill="#334155">
+    <text x="32" y="134">valor</text>
+    <text x="32" y="180">vacío</text>
+    <text x="32" y="226">error</text>
+    <text x="32" y="324">N valores</text>
+    <text x="32" y="370">vacío</text>
+    <text x="32" y="416">error</text>
+  </g>
+
+  <g stroke="#cbd5e1" stroke-width="2">
+    <path d="M150 130 H700"/>
+    <path d="M150 176 H700"/>
+    <path d="M150 222 H700"/>
+    <path d="M150 320 H700"/>
+    <path d="M150 366 H700"/>
+    <path d="M150 412 H700"/>
+  </g>
+
+  <circle cx="430" cy="130" r="9" fill="#2563eb"/>
+  <path d="M680 120 V140" stroke="#16a34a" stroke-width="3"/>
+  <path d="M620 166 V186" stroke="#16a34a" stroke-width="3"/>
+  <g stroke="#e11d48" stroke-width="3">
+    <path d="M612 214 L628 230"/>
+    <path d="M628 214 L612 230"/>
+  </g>
+
+  <g fill="#7c3aed">
+    <circle cx="330" cy="320" r="9"/>
+    <circle cx="400" cy="320" r="9"/>
+    <circle cx="470" cy="320" r="9"/>
+    <circle cx="540" cy="320" r="9"/>
+  </g>
+  <path d="M680 310 V330" stroke="#16a34a" stroke-width="3"/>
+  <path d="M620 356 V376" stroke="#16a34a" stroke-width="3"/>
+  <g stroke="#e11d48" stroke-width="3">
+    <path d="M552 404 L568 420"/>
+    <path d="M568 404 L552 420"/>
+  </g>
+
+  <g font-size="11" fill="#64748b">
+    <text x="716" y="134">un valor y completa: 201</text>
+    <text x="716" y="180">completa sin valor:</text>
+    <text x="716" y="196" fill="#be123c">switchIfEmpty lo vuelve 404</text>
+    <text x="716" y="226">el error sustituye al valor:</text>
+    <text x="716" y="242">nada más se ejecuta</text>
+    <text x="716" y="324">0..N en orden: los productos</text>
+    <text x="716" y="340">de una sucursal</text>
+    <text x="716" y="370">vacío sí es un valor:</text>
+    <text x="716" y="386">200 con [ ]</text>
+    <text x="716" y="416">cancela el flujo y llega</text>
+    <text x="716" y="432">al advice sin try / catch</text>
+  </g>
+
+  <rect x="32" y="448" width="856" height="72" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="52" y="470" font-size="11" font-weight="700" fill="#0f172a">En este proyecto</text>
+  <text x="52" y="490" font-size="11" font-family="monospace" fill="#334155">Mono&lt;FranchiseView&gt; createFranchise · Mono&lt;Void&gt; deleteProduct</text>
+  <text x="52" y="508" font-size="11" font-family="monospace" fill="#334155">Flux&lt;ProductView&gt; listProducts · Flux&lt;TopStockProductView&gt; findTopStockPerBranch</text>
+</svg>

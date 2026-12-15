@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="sans-serif" role="img" aria-label="Mapa de errores: excepción a código HTTP con problem details RFC 7807">
+  <title>De la excepción al código HTTP</title>
+  <desc>GlobalExceptionHandler traduce cada excepción de dominio o de framework en un problem detail RFC 7807 con un code estable para el cliente.</desc>
+  <defs>
+    <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" fill="#ffffff"/>
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Errores: RFC 7807 con un code estable</text>
+  <text x="32" y="58" font-size="12" fill="#64748b">El error viaja por la tubería reactiva; un único @RestControllerAdvice decide el status y el cuerpo.</text>
+
+  <rect x="400" y="76" width="180" height="352" rx="12" fill="#fff1f2" stroke="#e11d48"/>
+  <text x="490" y="102" font-size="12" font-weight="700" fill="#be123c" text-anchor="middle">GlobalExceptionHandler</text>
+  <text x="490" y="120" font-size="11" fill="#334155" text-anchor="middle">@RestControllerAdvice</text>
+  <text x="490" y="138" font-size="11" fill="#334155" text-anchor="middle">ProblemDetail</text>
+  <text x="490" y="156" font-size="11" fill="#64748b" text-anchor="middle">type · title · status</text>
+  <text x="490" y="174" font-size="11" fill="#64748b" text-anchor="middle">instance · code</text>
+  <text x="490" y="200" font-size="11" fill="#64748b" text-anchor="middle">el handler más</text>
+  <text x="490" y="216" font-size="11" fill="#64748b" text-anchor="middle">específico gana;</text>
+  <text x="490" y="232" font-size="11" fill="#64748b" text-anchor="middle">Exception es</text>
+  <text x="490" y="248" font-size="11" fill="#64748b" text-anchor="middle">el último recurso</text>
+
+  <g font-size="11">
+    <!-- sources -->
+    <g font-family="monospace" fill="#0f172a">
+      <rect x="32" y="76" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="100">NotFoundException</text>
+      <rect x="32" y="120" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="144">ConflictException</text>
+      <rect x="32" y="164" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="188">@NotBlank · @Min (DTO)</text>
+      <rect x="32" y="208" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="232">IllegalArgumentException</text>
+      <rect x="32" y="252" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="276">ServerWebInputException</text>
+      <rect x="32" y="296" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="320">UnsupportedMediaTypeStatusException</text>
+      <rect x="32" y="340" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="364">DynamoDbException</text>
+      <rect x="32" y="384" width="330" height="38" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="46" y="408">Exception  (cualquier otra)</text>
+    </g>
+
+    <g fill="#64748b">
+      <text x="250" y="100">dominio</text>
+      <text x="250" y="144">dominio</text>
+      <text x="250" y="188">framework</text>
+      <text x="250" y="232">servicio</text>
+      <text x="250" y="276">framework</text>
+      <text x="250" y="320">framework</text>
+      <text x="250" y="364">AWS SDK</text>
+      <text x="250" y="408">fallback</text>
+    </g>
+
+    <!-- results -->
+    <rect x="620" y="76" width="308" height="38" rx="8" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="634" y="92" font-family="monospace" font-weight="700" fill="#1d4ed8">404 RESOURCE_NOT_FOUND</text>
+    <text x="634" y="107" fill="#64748b">resource · attribute · value</text>
+
+    <rect x="620" y="120" width="308" height="38" rx="8" fill="#fff7ed" stroke="#d97706"/>
+    <text x="634" y="136" font-family="monospace" font-weight="700" fill="#92400e">409 DUPLICATE_NAME</text>
+    <text x="634" y="151" fill="#64748b">nombre repetido en el mismo ámbito</text>
+
+    <rect x="620" y="164" width="308" height="38" rx="8" fill="#fef2f2" stroke="#e11d48"/>
+    <text x="634" y="180" font-family="monospace" font-weight="700" fill="#be123c">400 VALIDATION_FAILED</text>
+    <text x="634" y="195" fill="#64748b">errors[] con field · message · rejected</text>
+
+    <rect x="620" y="208" width="308" height="38" rx="8" fill="#fef2f2" stroke="#e11d48"/>
+    <text x="634" y="224" font-family="monospace" font-weight="700" fill="#be123c">400 VALIDATION_FAILED</text>
+    <text x="634" y="239" fill="#64748b">red de seguridad del servicio</text>
+
+    <rect x="620" y="252" width="308" height="38" rx="8" fill="#fef2f2" stroke="#e11d48"/>
+    <text x="634" y="268" font-family="monospace" font-weight="700" fill="#be123c">400 INVALID_BODY</text>
+    <text x="634" y="283" fill="#64748b">JSON mal formado</text>
+
+    <rect x="620" y="296" width="308" height="38" rx="8" fill="#fef2f2" stroke="#e11d48"/>
+    <text x="634" y="312" font-family="monospace" font-weight="700" fill="#be123c">415 UNSUPPORTED_MEDIA_TYPE</text>
+    <text x="634" y="327" fill="#64748b">el cuerpo no es application/json</text>
+
+    <rect x="620" y="340" width="308" height="38" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="634" y="356" font-family="monospace" font-weight="700" fill="#334155">503 PERSISTENCE_UNAVAILABLE</text>
+    <text x="634" y="371" fill="#64748b">DynamoDB rechaza o no responde</text>
+
+    <rect x="620" y="384" width="308" height="38" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="634" y="400" font-family="monospace" font-weight="700" fill="#334155">500 INTERNAL_ERROR</text>
+    <text x="634" y="415" fill="#64748b">se registra con traza en el log</text>
+  </g>
+
+  <g stroke="#94a3b8" stroke-width="1.3" fill="none">
+    <path d="M362 95 L398 95" marker-end="url(#ar3)"/>
+    <path d="M362 139 L398 139" marker-end="url(#ar3)"/>
+    <path d="M362 183 L398 183" marker-end="url(#ar3)"/>
+    <path d="M362 227 L398 227" marker-end="url(#ar3)"/>
+    <path d="M362 271 L398 271" marker-end="url(#ar3)"/>
+    <path d="M362 315 L398 315" marker-end="url(#ar3)"/>
+    <path d="M362 359 L398 359" marker-end="url(#ar3)"/>
+    <path d="M362 403 L398 403" marker-end="url(#ar3)"/>
+    <path d="M580 95 L618 95" marker-end="url(#ar3)"/>
+    <path d="M580 139 L618 139" marker-end="url(#ar3)"/>
+    <path d="M580 183 L618 183" marker-end="url(#ar3)"/>
+    <path d="M580 227 L618 227" marker-end="url(#ar3)"/>
+    <path d="M580 271 L618 271" marker-end="url(#ar3)"/>
+    <path d="M580 315 L618 315" marker-end="url(#ar3)"/>
+    <path d="M580 359 L618 359" marker-end="url(#ar3)"/>
+    <path d="M580 403 L618 403" marker-end="url(#ar3)"/>
+  </g>
+</svg>
